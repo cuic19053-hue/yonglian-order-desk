@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>永润智配 · 智能接单台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/mark.svg" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/desk.js"></script>
+    <script defer src="/wechat.js"></script>
+    <link rel="stylesheet" href="/wechat.css" />
+  </head>
+  <body>
+    <header>
+      <div class="frame bar">
+        <div class="brand">
+          <img src="/mark.svg" width="37" alt="" />永润智配
+        </div>
+        <nav id="nav"></nav>
+        <div class="tools">
+          <button
+            data-do="help"
+            class="icon"
+            title="接单说明"
+            aria-label="接单说明"
+            id="help"
+          ></button>
+          <button
+            id="wxButton"
+            class="btn secondary"
+            data-do="wx-start"
+            aria-label="微信接单"
+          >
+            微信接单
+          </button>
+          <button data-do="play" class="btn play" id="play">案例回放</button>
+          <button data-do="create" class="btn primary" id="new">
+            新建接单
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="frame">
+      <div id="context"></div>
+      <section class="desk">
+        <div class="panel chat">
+          <div id="inbox" class="head"></div>
+          <div id="stream"></div>
+          <div class="compose">
+            <div id="activity" role="status" hidden></div>
+            <div id="entry"></div>
+            <div class="writing">
+              <textarea
+                rows="2"
+                id="input"
+                maxlength="10000"
+                placeholder="输入或粘贴群消息，Enter 识别，Shift + Enter 换行"
+                aria-label="输入或粘贴群消息"
+              ></textarea>
+              <button id="send" class="btn primary" data-do="send">识别</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel receipt">
+          <div id="draft" class="head"></div>
+          <div id="paper"></div>
+          <div id="footer"></div>
+        </div>
+      </section>
+    </main>
+    <input id="file" type="file" hidden />
+    <dialog id="dialog"><div id="modal"></div></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
