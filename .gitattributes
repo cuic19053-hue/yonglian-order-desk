@@ -1,0 +1,5 @@
+# Generated browser bundles. Review web/ and package-lock.json for changes.
+static/warehouse.js linguist-generated=true -diff
+static/sheets.js linguist-generated=true -diff
+**/yl-third.js linguist-generated=true
+**/vendor/** linguist-vendored=true

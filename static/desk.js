@@ -1,33 +1,4 @@
-const $ = (s) => document.querySelector(s);
-const esc = (v) =>
-  String(v ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-const tag = (a, b = "") => '<span class="tag ' + b + '">' + a + "</span>";
-const ic = (a, t, i = "", c = "") =>
-  '<button class="icon ' +
-  c +
-  '" data-do="' +
-  a +
-  '" title="' +
-  t +
-  '" aria-label="' +
-  t +
-  '">' +
-  icon(i || a) +
-  "</button>";
-const button = (a, t, i = "", c = "") =>
-  '<button class="btn ' +
-  c +
-  '" data-do="' +
-  a +
-  '">' +
-  (i ? icon(i, 17) : "") +
-  t +
-  "</button>";
+routeLabel("计调配送 / 消息接单");
 const bySku = (n) => catalog.find((x) => x.name === n);
 let state,
   catalog = [],
@@ -36,31 +7,7 @@ let state,
   playing,
   activePid,
   orders = [],
-  timer,
   recordTimer;
-const oid = (n) => "YR-" + String(n).padStart(5, "0");
-const noop = () => {};
-function toast(t) {
-  $("#toast").textContent = t;
-  $("#toast").classList.add("show");
-  clearTimeout(timer);
-  timer = setTimeout(() => $("#toast").classList.remove("show"), 3500);
-}
-async function api(url, body) {
-  const res = await fetch(
-    "/api/" + url,
-    body
-      ? {
-          method: "POST",
-          headers: { "X-Order-Desk": "local" },
-          body: body instanceof Blob ? body : JSON.stringify(body),
-        }
-      : {},
-  );
-  const obj = await res.json();
-  if (!res.ok) throw Error(obj.error || "读取失败");
-  return obj;
-}
 function working(msg = "") {
   busy = !!msg;
   $("#activity").hidden = !msg;
@@ -96,6 +43,13 @@ function messageHTML(m) {
         (m.wechat.source === "微信缩略图" ? "（缩略图）" : "") +
         (m.wechat.corrected ? " · 已校正" : "")
       : "") +
+    (m.sample_info
+      ? " · " + esc(m.sample_info.source)
+      : m.sample && m.kind !== "text"
+        ? " · 离线样例"
+        : m.manual
+          ? " · 人工抄录"
+          : "") +
     " <time>" +
     esc(m.time) +
     "</time>";
@@ -113,7 +67,7 @@ function messageHTML(m) {
       m.id +
       '">' +
       icon("circle", 14) +
-      "已识别 · 查看文字 " +
+      (m.manual ? "人工抄录 · 查看文字 " : "已识别 · 查看文字 ") +
       icon("arrowR", 13) +
       "</button>";
   } else if (m.kind === "voice") {
@@ -135,7 +89,11 @@ function messageHTML(m) {
       '</b><span class="wave">' +
       waveform +
       "</span><span>" +
-      (m.sample ? "4″" : "语音") +
+      (m.sample_info?.seconds
+        ? esc(m.sample_info.seconds) + "″"
+        : m.sample
+          ? "4″"
+          : "语音") +
       "</span></button><div>" +
       esc(m.text) +
       "</div></div>";
@@ -173,6 +131,7 @@ function pane() {
 }
 function rowHTML(r, i) {
   const sku = bySku(r.name),
+    mismatch = sku && !r.sku && sku.unit !== r.unit,
     diff = r.prev && r.prev !== r.qty + r.unit;
   return (
     '<tr><td><button class="product" data-do="line:' +
@@ -182,14 +141,23 @@ function rowHTML(r, i) {
     "<span>" +
     esc(r.name) +
     "<small>" +
-    esc(sku?.sku || "人工录入") +
+    esc(mismatch ? "档案按" + sku.unit : r.sku || sku?.sku || "人工录入") +
     '</small></span></button></td><td class="quantity">' +
     (diff ? "<s>" + esc(r.prev) + "</s>" : "") +
     esc(r.qty) +
     "</td><td>" +
     esc(r.unit) +
     "</td><td>" +
-    tag(diff ? "已修改" : sku ? "已匹配" : "已录入", diff ? "blue" : "green") +
+    (r.cancelled
+      ? tag("已取消", "gray")
+      : state.plan?.lines[i]?.amend
+        ? tag("暂停待核", "amber")
+        : mismatch
+          ? tag("单位不同", "amber")
+          : tag(
+              diff ? "已修改" : sku ? "已匹配" : "已录入",
+              diff ? "blue" : "green",
+            )) +
     "</td><td>" +
     ic(
       state.confirmed ? "line:" + i : "edit:" + i,
@@ -202,7 +170,13 @@ function rowHTML(r, i) {
 function issueHTML(p) {
   const isMulti = p.choices.length > 1 && p.reason.includes("多种匹配");
   const duplicate = p.mode === "duplicate";
-  const shortcut = isMulti && p.qty && p.unit && p.mode === "set";
+  const delivery = p.mode === "delivery";
+  const shortcut =
+    isMulti &&
+    p.qty &&
+    p.unit &&
+    p.mode === "set" &&
+    p.choices.every((n) => bySku(n)?.unit === p.unit);
   const title = isMulti ? "“" + esc(p.raw) + "” 指的是哪一种？" : p.reason;
   return (
     '<div class="issue"><div class="issueTop"><strong>' +
@@ -225,7 +199,7 @@ function issueHTML(p) {
           )
           .join("")
       : "") +
-    (!duplicate
+    (!duplicate && !delivery
       ? button(
           "review:" + p.id,
           shortcut ? "手动核对" : "处理疑问",
@@ -235,7 +209,11 @@ function issueHTML(p) {
       : "") +
     button(
       "skip:" + p.id,
-      duplicate ? "确认忽略重复消息" : "忽略此项",
+      delivery
+        ? "已核实，保留原订量"
+        : duplicate
+          ? "确认忽略重复消息"
+          : "忽略此项",
       "",
       "bare",
     ) +
@@ -246,11 +224,12 @@ function issueHTML(p) {
 function sheet() {
   const p = state.pending.length,
     n = state.rows.length,
-    done = state.confirmed;
+    done = state.confirmed,
+    frozen = state.plan?.lines.some((t) => t.amend);
   $("#draft").innerHTML =
     "<h2>" +
     icon("file", 21) +
-    "订单草稿 " +
+    (done ? "订单明细 " : "订单草稿 ") +
     tag(
       done ? "已确认" : p ? "待复核" : "待确认",
       done ? "green" : p ? "amber" : "gray",
@@ -277,9 +256,13 @@ function sheet() {
       : n
         ? '<p class="clear">' +
           icon("circle") +
-          (done
-            ? "已人工确认，可以导出本版订单。"
-            : "没有未处理的疑问，请核对商品及数量。") +
+          (frozen
+            ? "相关行已暂停，请在仓库联动核对后出单。"
+            : done
+              ? state.rows.every((r) => r.cancelled)
+                ? "本单商品已全部取消。"
+                : "已人工确认，可以导出本版订单。"
+              : "没有未处理的疑问，请核对商品及数量。") +
           "</p>"
         : '<div class="empty">' +
           icon("file", 36) +
@@ -291,8 +274,16 @@ function sheet() {
     (p ? "<span>·</span><strong>" + p + " 项待核对</strong>" : "") +
     '</div><div class="actions">' +
     (done
-      ? button("reopen", "继续修改", "edit") +
-        button("export", "导出 CSV", "download", "primary")
+      ? (state.plan || state.external
+          ? ""
+          : button("reopen", "继续修改", "edit")) +
+        (frozen ? "" : button("export", "导出 CSV", "download")) +
+        button(
+          "dispatch",
+          state.plan ? "查看配送" : "安排配送",
+          "truck",
+          "primary",
+        )
       : p
         ? button("next", "开始复核", "arrow", "secondary")
         : button("confirm", "确认订单", "check", "primary")) +
@@ -308,12 +299,18 @@ function render(scroll = true) {
     "</h1>" +
     (state.demo
       ? tag("演示订单", "gray")
-      : state.wx_source
-        ? tag("微信订单", "green")
-        : "") +
+      : state.external
+        ? tag("阳光平台", "green")
+        : state.wx_source
+          ? tag("微信订单", "green")
+          : "") +
     '</div><div class="meta"><span>' +
     oid(state.id) +
-    "</span><i></i><span>" +
+    '</span><a class="openTwin" href="/dispatch.html?tab=link&id=' +
+    state.id +
+    '" target="_blank" rel="noopener">' +
+    icon("warehouse", 16) +
+    "仓库联动</a><i></i><span>" +
     icon("circle", 15) +
     " 已保存 " +
     state.updated.slice(11, 16) +
@@ -337,6 +334,44 @@ function render(scroll = true) {
   $(".compose").hidden = state.confirmed;
   pane();
   sheet();
+  if (state.plan) {
+    const body = $("#paper"),
+      entry = document.createElement("div");
+    entry.className = "deskProgress";
+    entry.innerHTML = state.plan.lines
+      .map((t, i) => {
+        const r = state.rows[i],
+          unit = esc(r.unit);
+        const status = r.cancelled
+          ? "已取消"
+          : t.amend
+            ? t.amend.cancel
+              ? "取消待核"
+              : "改量待核"
+            : "已签 " +
+              t.signed +
+              " / " +
+              r.qty +
+              unit +
+              "　待发车 " +
+              Number((r.qty - t.sent).toFixed(6)) +
+              unit;
+        return (
+          '<a target="_blank" rel="noopener" href="/dispatch.html?tab=link&id=' +
+          state.id +
+          "&line=" +
+          encodeURIComponent(t.line) +
+          '"><b>' +
+          esc(r.name) +
+          "</b> " +
+          status +
+          icon("arrowR", 14) +
+          "</a>"
+        );
+      })
+      .join("");
+    body.append(entry);
+  }
   if (scroll) $("#stream").scrollTop = $("#stream").scrollHeight;
 }
 function halt() {
@@ -394,7 +429,7 @@ async function update(payload, note = "", endpoint = "action") {
     working();
   }
 }
-async function upload(f) {
+async function upload(f, transcript = "") {
   if (!f || busy || state.confirmed) return;
   if (f.size > 15 * 1024 * 1024) throw Error("单个文件不能超过 15 MB");
   const speech = /audio|video/.test(f.type);
@@ -414,6 +449,7 @@ async function upload(f) {
           name: f.name,
         }),
       f,
+      transcript ? { "X-Transcript": encodeURIComponent(transcript) } : {},
     );
     state = next;
     halt();
@@ -421,6 +457,34 @@ async function upload(f) {
     render();
     focusIssue();
     toast(state.messages.at(-1).changes.slice(0, 2).join("  ·  "));
+  } catch (err) {
+    if (
+      transcript ||
+      !/\.(jpg|jpeg|png|webp|heic|wav|webm|mp3|m4a|aac|caf|flac|aiff|mp4|ogg)$/i.test(
+        f.name,
+      ) ||
+      /回执|请刷新/.test(err.message)
+    )
+      throw err;
+    const url = URL.createObjectURL(f);
+    dialog(
+      "人工抄录原件",
+      "<p>" +
+        esc(err.message) +
+        '</p><div class="source">' +
+        (speech
+          ? '<audio controls src="' + url + '"></audio>'
+          : '<img src="' + url + '" alt="待抄录原件">') +
+        '</div><form id="transcribe"><label>按原件填写，保留本次附件<textarea required name="text" rows="3" maxlength="2000"></textarea></label><div class="modalActions"><button type="button" class="btn" data-do="play">离线样例</button><button class="btn primary" type="submit">按抄录内容识别</button></div></form>',
+    );
+    $("#dialog").addEventListener("close", () => URL.revokeObjectURL(url), {
+      once: true,
+    });
+    $("#transcribe").onsubmit = (e) => {
+      e.preventDefault();
+      const value = e.target.elements.text.value.trim();
+      if (value) upload(f, value).catch(fail);
+    };
   } finally {
     working();
   }
@@ -484,13 +548,19 @@ function source(ids, title = "原始消息") {
           esc(who(m)) +
           " · " +
           esc(m.time) +
-          (m.sample ? " · 示例已预识别" : "") +
+          (m.sample_info
+            ? " · " + esc(m.sample_info.source)
+            : m.sample
+              ? " · 示例已预识别"
+              : m.manual
+                ? " · 人工抄录"
+                : "") +
           "</small>" +
           (m.kind === "image"
             ? '<img src="' + esc(m.url) + '" alt="原始订单">'
             : m.kind === "voice"
               ? '<audio controls src="' + esc(m.url) + '"></audio>'
-              : m.kind === "file"
+              : m.kind === "file" && m.url
                 ? '<a download href="' + esc(m.url) + '">下载原文件</a>'
                 : "") +
           "<p>" +
@@ -670,6 +740,12 @@ async function action(key, el) {
   switch (a) {
     case "close":
       return close();
+    case "school":
+      location.href = "/dispatch.html?tab=school";
+      break;
+    case "queue":
+      location.href = "/dispatch.html";
+      break;
     case "desk":
       return close();
     case "full":
@@ -739,6 +815,13 @@ async function action(key, el) {
     }
     case "next": {
       const item = state.pending[0];
+      if (item.mode === "delivery")
+        return choice(
+          "核对首批要求",
+          item.raw + "。保留原订量，核实后可单独录入商品和首批数量。",
+          () => update({ action: "skip", pid: item.id }),
+          "保留原订量",
+        );
       if (item.mode === "duplicate")
         return choice(
           "重复消息核对",
@@ -780,7 +863,22 @@ async function action(key, el) {
         { action: "edit", mode: "remove", target: r.name },
         "已移除 " + r.name,
       );
-    case "confirm":
+    case "confirm": {
+      const warnings = state.rows
+        .filter((r) => bySku(r.name) && !r.sku && bySku(r.name).unit !== r.unit)
+        .map((r) => r.name + "按" + r.unit + "，档案按" + bySku(r.name).unit);
+      if (warnings.length)
+        return choice(
+          "请核对单位差异",
+          warnings.join("、") +
+            "。按原单位登记将不占用档案库存。可返回修正，或确认后进入配送核对换算。",
+          () =>
+            update(
+              { action: "confirm", accept_units: true },
+              "已保留原单位，请核对内部商品",
+            ),
+          "确认按原单位登记",
+        );
       return choice(
         "确认这张订单？",
         state.customer +
@@ -790,7 +888,13 @@ async function action(key, el) {
         () => update({ action: "confirm" }, "订单已确认，可下载 CSV"),
         "确认订单",
       );
+    }
+    case "dispatch":
+      location.href = "/dispatch.html?id=" + state.id;
+      break;
     case "export":
+      if (state.plan?.lines.some((t) => t.amend))
+        throw Error("存在改量暂停行，请先进入配送复核。");
       location.href = "/api/export?id=" + state.id + "&v=" + state.version;
       break;
     case "reopen":
@@ -843,8 +947,26 @@ async function action(key, el) {
                 "</p>",
             )
             .join("") +
+          old.messages
+            .map(
+              (m) =>
+                '<div class="source"><small>' +
+                esc(m.time) +
+                " · " +
+                esc(who(m)) +
+                "</small><p>" +
+                esc(m.text) +
+                "</p>" +
+                (m.kind === "image"
+                  ? '<img alt="原件" src="' + esc(m.url) + '">'
+                  : m.kind === "voice"
+                    ? '<audio controls src="' + esc(m.url) + '"></audio>'
+                    : "") +
+                "</div>",
+            )
+            .join("") +
           "</div>" +
-          (old.confirmed
+          (old.confirmed && !old.plan?.lines.some((t) => t.amend)
             ? '<a class="btn primary" href="/api/export?id=' +
               state.id +
               "&v=" +
@@ -890,8 +1012,8 @@ async function action(key, el) {
       return select(i);
     case "products": {
       dialog(
-        "商品库 · " + catalog.length + " 个示例商品",
-        '<input id="search" placeholder="搜索名称、别名或商品编码"><div id="products"></div>',
+        "接单词库 · " + catalog.length + " 个示例商品",
+        '<p><a href="/dispatch.html?tab=goods">管理内部商品档案与可用库存</a></p><input id="search"  placeholder="搜索名称、别名或商品编码"><div id="products"></div>',
         true,
       );
       function show() {
@@ -925,7 +1047,7 @@ async function action(key, el) {
       break;
     }
     case "example":
-      $("#input").value = "细面 20 斤，鸡蛋 3 板\n细面改成 12 斤";
+      $("#input").value = "西红柿20斤，鸡蛋2板";
       $("#input").focus();
       break;
     case "tips":
@@ -933,6 +1055,9 @@ async function action(key, el) {
         "试着给接单员出题",
         '<p>点击示例放入输入框，再按识别。</p><div class="history">' +
           [
+            "西红柿20斤，鸡蛋2板",
+            "番茄少送八斤，鸡蛋照旧",
+            "番茄改到八斤",
             "细面 20 斤，鸡蛋 3 板",
             "西红柿改成十五斤",
             "另外加五斤土豆",
@@ -985,7 +1110,11 @@ async function action(key, el) {
                     t.mid +
                     " · " +
                     kind +
-                    (m.sample ? "<small>样例转写已缓存</small>" : "") +
+                    (m.sample_info
+                      ? "<small>" + esc(m.sample_info.source) + "</small>"
+                      : m.sample
+                        ? "<small>样例转写已缓存</small>"
+                        : "") +
                     "</h3>" +
                     t.segments
                       .map(
@@ -1025,7 +1154,7 @@ async function action(key, el) {
     case "help":
       return dialog(
         "接单说明",
-        '<h3>一张草稿对应一个客户</h3><p>新建接单后粘贴群聊、上传照片或录音。支持 TXT、CSV、常用图片和 90 秒内的音频，单个文件限 15 MB。可拖放一个文件，或直接粘贴截图。</p><h3>逐行核对原消息</h3><p>点击商品查看原话。明确说“改成”会更新数量，“再加”会累加。模糊商品和相似重复订单先交给人判断。无法拆分的多项内容可逐行手动添加，再忽略原疑问。</p><h3>只在这台电脑上处理</h3><p>演示单使用预识别结果，新上传调用本机识别。订单、附件和历史保存在本地 SQLite。点击「微信接单」选择会话，自动识别图片、转写语音，预览后可勾选导入。开启「同步新订单」会定时读取新消息，按下单人生成草稿。附件未加载会自动重试。只在本机保存，不发消息、不写入 ERP。</p><a href="/list.png" download>下载测试采购单</a>　<a href="/change.wav" download>下载测试语音</a>',
+        '<h3>一张草稿对应一个客户</h3><p>新建接单后粘贴群聊、上传照片或录音。支持 TXT、CSV、常用图片和 90 秒内的音频，单个文件限 15 MB。可拖放一个文件，或直接粘贴截图。</p><h3>逐行核对原消息</h3><p>点击商品查看原话。明确说“改成”会更新数量，“再加”会累加。模糊商品和相似重复订单先交给人判断。无法拆分的多项内容可逐行手动添加，再忽略原疑问。</p><h3>只在这台电脑上处理</h3><p>演示单使用预识别结果，新上传调用本机识别。订单、附件和历史保存在本地 SQLite。决赛版点「微信演练」读取虚构群聊，可切换样例标注或本机识别。日常版点「微信接单」选择会话，预览后勾选导入。只在本机保存，不发消息、不写入 ERP。</p><a href="/list.png" download>下载测试采购单</a>　<a href="/change.wav" download>下载测试语音</a>',
       );
   }
 }
@@ -1094,22 +1223,65 @@ $("#dialog").onclick = (e) => {
 };
 $("#nav").innerHTML = [
   ["desk", "接单台", "desk"],
+  ["school", "阳光订单", "school"],
+  ["queue", "调货配送", "truck"],
   ["orders", "历史订单", "history"],
   ["products", "商品库", "box"],
 ]
   .map(([a, t, i]) => button(a, t, i, "nav"))
   .join("");
 $("#help").innerHTML = icon("help", 21);
-$("#play").innerHTML = icon("play", 14) + "案例回放";
+$("#play").innerHTML = icon("play", 14) + "离线样例";
 $("#new").innerHTML = icon("plus", 18) + "新建接单";
 $("#send").innerHTML = icon("send", 16) + "识别";
 async function init() {
+  await environment;
   catalog = await api("products");
-  const last = localStorage.getItem("yrOrder");
+  const openHistory = location.hash === "#history";
+  const last =
+    new URLSearchParams(location.search).get("id") ||
+    localStorage.getItem("yrOrder");
+  if (location.search) history.replaceState(null, "", "/");
   try {
     await select(last);
   } catch {
     await select(0);
   }
+  if (openHistory) {
+    history.replaceState(null, "", "/");
+    await action("orders");
+  }
 }
+// A warehouse write may complete in another tab while this order is open.
+// Leave every open form, unsent message and media session entirely alone.
+let following = false;
+async function followWarehouse() {
+  const initial = state;
+  const quiet = () =>
+    initial === state &&
+    !busy &&
+    !recording &&
+    !playing &&
+    !document.hidden &&
+    !$("#dialog").open &&
+    !$("#input").value;
+  if (following || !initial?.id || !quiet()) return;
+  following = true;
+  try {
+    const info = await api("link/watch?id=" + initial.id);
+    if (!quiet() || info.version === initial.version) return;
+    const fresh = await api("order?id=" + initial.id);
+    if (!quiet() || fresh.version <= initial.version) return;
+    state = fresh;
+    render(fresh.messages.length !== initial.messages.length);
+    working();
+    toast(oid(fresh.id) + " 已同步至 V" + fresh.version);
+  } catch {
+    // Retain the last visible order. Writes have their own version check.
+  } finally {
+    following = false;
+  }
+}
+window.addEventListener("focus", followWarehouse);
+setInterval(followWarehouse, 3500);
 init().catch(fail);

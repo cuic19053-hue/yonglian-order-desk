@@ -1,4 +1,12 @@
 const paths = {
+  warehouse: "M2 21V8l10-5 10 5v13H2zm4 0V10h12v11M7 14h10M7 17h10",
+  grid: "M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z",
+  rotate:
+    "M20 6v5h-5M4 18v-5h5M4 10a8 8 0 0 1 15-2l1 3M4 13l1 3a8 8 0 0 0 15-2",
+  focus: "M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M8 12h8m-4-4v8",
+  truck:
+    "M3 5h11v12H8m-4 0H2V5m12 4h4l4 5v3h-2m-4 0h-2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  search: "M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   desk: "M3 4h18v16H3zM3 9h18M10 9v11",
   history: "M3 11a9 9 0 1 1 2.7 7M3 4v7h6M12 7v5l3 2",
   box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7 5l9 5",
@@ -62,6 +70,9 @@ const drawings = {
     '<path d="M7 28L31 6M10 31L34 9M13 34L36 12" stroke="#d59b47" stroke-width="4"/><path d="M6 26L30 5M10 30L34 8M14 34L38 12" stroke="#ffdf86" stroke-width="3"/><path d="M15 17L25 26" stroke="#e67636" stroke-width="8"/>',
   carrot:
     '<path d="M7 36L16 12Q26 6 31 19L9 37" fill="#fa8b35"/><path d="M24 14l-2-9m3 10 7-11m-4 12 10-7" stroke="#499447" stroke-width="4"/>',
+  cucumber:
+    '<path d="M7 28Q18 20 26 6Q32 1 36 8Q35 20 15 35Q7 39 7 28" fill="#267449"/><path d="M10 29Q24 18 30 8" stroke="#65b24a" stroke-width="3" fill="none"/><ellipse cx="12" cy="32" rx="6" ry="5" fill="#b8d883" stroke="#327646" stroke-width="2"/><circle cx="12" cy="32" r="2" fill="#f2f2c7"/>',
+  milk: '<path d="M10 12L16 5H29L34 13V35L27 38H10Z" fill="#9dc9ed"/><path d="M10 13H26V38H10Z" fill="#e1f2fd" stroke="#98bcd8"/><path d="M10 13L16 5H30L26 13Z" fill="#4984be"/><path d="M10 30q4-4 8 0t8 0v8H10Z" fill="#3572ac"/><path d="M17 16q-8 10 1 10q7 0-1-10" fill="#569cd6"/><path d="M16 5V2H30V5" fill="#83badb"/>',
   rice: '<path fill="#cca97c" d="M13 5h17l-4 7q20 28-5 25Q-4 40 16 12z"/><rect x="12" y="20" width="18" height="10" rx="3" fill="#fff9ec"/>',
 };
 function art(k) {

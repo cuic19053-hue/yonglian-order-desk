@@ -1,15 +1,21 @@
 import re
 
-from engine import ADD, CANCEL, CHANGE, PRODUCT, QTY, REF, normalized
+from engine import ADD, CANCEL, CHANGE, DECREASE, KEEP, PRODUCT, QTY, REF, normalized
 
 
 def orderlike(content):
+    from linking import instruction
+
+    if len(content) <= 100 and instruction(content):
+        return True
     if len(content) > 2400:
-        return any(orderlike(line[:2400]) for line in content.splitlines())
+        return any(
+            orderlike(content[i : i + 2400]) for i in range(0, len(content), 2400)
+        )
     t = normalized(content)
     has_qty = bool(QTY.search(t))
     has_name = bool(PRODUCT.search(t))
-    change = bool(CHANGE.search(t) or CANCEL.search(t) or ADD.search(t))
+    change = any(pattern.search(t) for pattern in (CHANGE, CANCEL, ADD, DECREASE, KEEP))
     return (
         has_qty
         and (

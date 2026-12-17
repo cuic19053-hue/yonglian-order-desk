@@ -1,0 +1,127 @@
+#dialog:has(#crossCheck) {
+  width: min(980px, 96vw);
+  max-height: 94dvh;
+  border-radius: 12px;
+  scrollbar-gutter: stable;
+}
+#dialog:has(#crossCheck) .modalBody { padding: 16px 22px 10px; }
+#dialog:has(#crossCheck) .modalActions { display: none; }
+#crossCheck {
+  color: #18334a;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#crossCheck :is(.rc-source,.rc-tools,.rc-head,.rc-foot,.rc-result,#rcCars > div > div:last-child) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.rc-source { margin-bottom: 12px; }
+.rc-source span { font-weight: 600; color: #006355; background: #e4f5ef; padding: 3px 9px; border-radius: 5px; }
+#rcSummary { color: #944509; font-weight: 600; }
+#crossCheck[aria-busy="true"] :is(#rcSummary, #rcCars, .rc-result) { visibility: hidden; }
+.rc-stats {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  background: #16334a;
+  color: #f4f9ff;
+  border-radius: 9px;
+  padding: 13px 0;
+}
+.rc-stats > div { padding: 0 16px; border-left: 1px solid #ffffff29; }
+.rc-stats span { font-size: 13px; color: #c9dce8; font-weight: 500; }
+.rc-stats b { display: block; font: 650 27px/1.25 var(--number); }
+.rc-stats > div:nth-child(2) b { color: #74edd2; }
+.rc-stats > div:nth-child(3) b { color: #ffd080; }
+#crossCheck .rc-stats small { display: inline; font: 500 13px var(--ui); margin-left: 4px; color: inherit; }
+.rc-diff { margin: 8px 0 12px; font-weight: 500; color: #445e70; font-size: 13px; }
+.rc-diff strong { display: block; color: #914300; }
+#rcCars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,305px),1fr));
+  gap: 10px;
+  max-height: 236px;
+  overflow: auto;
+}
+#rcCars > div {
+  border: 1px solid #cee0e4;
+  background: #f7fbfc;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+#rcCars > div > b { display: block; }
+#rcCars span, #rcStore, #crossCheck details, .rc-head span { color: #486276; font-size: 13px; }
+#rcCars > div > div b { color: #007260; }
+.rc-meter { height: 6px; background: #d9e5ea; border-radius: 4px; margin: 7px 0; overflow: hidden; }
+.rc-meter i { display: block; height: 100%; background: #0b907c; }
+#crossCheck details { margin: 9px 0; }
+#crossCheck summary { cursor: pointer; font-weight: 600; }
+#rcBatch { display: block; width: 100%; margin: 6px 0; border: 1px solid #9cb7c2; border-radius: 5px; padding: 9px; }
+#rcPasteError { color: #914300; }
+#crossCheck label { margin: 0; color: #425a6b; font-size: 13px; min-width: 0; }
+#crossCheck input { margin: 3px 0 0; min-width: 0; padding: 7px 9px; border-radius: 5px; height: 36px; font-size: 15px; }
+#crossCheck .rc-head {
+  justify-content: flex-start;
+  padding: 12px 0 4px;
+  border-top: 1px solid #d2dfe4;
+}
+#crossCheck .rc-head label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; }
+#rcNumber { width: min(185px,52vw); }
+.rc-line { padding: 9px 0; border-bottom: 1px solid #dfebef; }
+.rc-inputs {
+  display: grid;
+  gap: 9px;
+  align-items: end;
+  grid-template-columns: .9fr 1.8fr 1.6fr 1fr .8fr auto;
+}
+.rc-inputs > div { display: flex; gap: 4px; }
+.rc-inputs button { color: #11604e; font-size: 14px; padding: 6px 8px; min-height: 36px; border-radius: 5px; }
+.rc-inputs button:hover { background: #eaf2f5; }
+.rc-inputs [data-remove] { color: #924627; }
+#crossCheck .rc-result {
+  justify-content: flex-start;
+  margin-top: 6px;
+  padding: 5px 9px;
+  color: #854209;
+  background: #fff3da;
+  border-radius: 4px;
+  font-size: 13px;
+}
+#crossCheck .rc-result:empty { visibility: hidden; }
+#crossCheck .rc-result[data-code="match"] { color: #006754; background: #e8f6f2; }
+.rc-tools { padding: 10px 0 0; }
+.rc-foot {
+  position: sticky;
+  bottom: -1px;
+  background: white;
+  border-top: 1px solid #cbd9df;
+  padding: 10px 0;
+}
+#rcAdvice { flex: 1 1 200px; }
+#crossCheck .btn:disabled { opacity: .5; }
+@media (max-width: 660px) {
+  #dialog:has(#crossCheck) { scrollbar-gutter: auto; }
+  #dialog:has(#crossCheck) .modalBody { padding: 10px 12px 4px; }
+  #dialog:has(#crossCheck) .modalHead { padding: 9px 12px; }
+  .rc-stats { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 10px; }
+  .rc-stats > div { padding: 0 7px; grid-column: span 2; }
+  .rc-stats b { font-size: 20px; }
+  .rc-stats > div:nth-child(n+4) { grid-column: span 3; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  #rcCars { grid-template-columns: 1fr 1fr; gap: 5px; }
+  #rcCars > div { padding: 8px; }
+  #crossCheck #rcCars > div > div:last-child { gap: 0; }
+  #rcCars span { font-size: 12px; }
+  .rc-inputs { grid-template-columns: 1fr 1.25fr 1.25fr; gap: 5px; }
+  #crossCheck input { padding: 6px; font-size: 16px; }
+  .rc-inputs button { padding: 4px; font-size: 12px; }
+  .rc-inputs > div { justify-content: space-between; gap: 1px; }
+  #rcAdvice { font-size: 13px; min-height: 3.1em; }
+  .rc-foot .btn.primary { flex: 1 1 auto; }
+}
+@media (max-height: 580px) {
+  #crossCheck .rc-foot { position: static; }
+}

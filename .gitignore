@@ -1,3 +1,42 @@
+# Local dependencies and build caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.vite/
+.wrangler/
+.DS_Store
+*.log
+coverage/
+test-results/
+playwright-report/
+
+# Local configuration, user files and storage
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.local/
+.yl-browser-*/
+.runner/
+.wechat-cli/
+.workspace-data/
+private/
+uploads/
+*.db
+*.db-*
+*.sqlite*
+*.silk
+*.dat
+/outputs/
+*.zip
+!/docs/模拟验收/YR-00008-历史对照-V6-V9.zip
+
+# Project-specific rules
 .local/
 __pycache__/
 .DS_Store

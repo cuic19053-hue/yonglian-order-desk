@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const child = require("node:child_process");
@@ -119,6 +119,8 @@ async function run() {
   data = await current();
   assert.equal(data.pending.length, 1);
   await click("review:" + data.pending[0].id);
+  assert.equal(await page.inputValue("#editForm [name=target]"), "");
+  await page.selectOption("#editForm [name=target]", "细面");
   await page.locator("input[name=product]").fill("手擀面");
   await page.locator("#editForm [type=submit]").click();
   await wait();
@@ -169,15 +171,6 @@ run()
   })
   .finally(async () => {
     await browser?.close();
-    srv?.kill();
-    for (const name of [
-      "orders.db",
-      "orders.db-shm",
-      "orders.db-wal",
-      "orders.db-journal",
-    ]) {
-      const p = path.join(dir, name);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    }
-    fs.rmdirSync(dir);
+    srv?.kill("SIGKILL");
+    fs.rmSync(dir, { recursive: true, force: true });
   });

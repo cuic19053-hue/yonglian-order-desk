@@ -1,0 +1,118 @@
+/* Paper handover is available only in the simulation. */
+#dialog:has(#shift) { width:min(1040px,96vw); max-width:96vw; max-height:95dvh; border-radius:14px; }
+#dialog:has(#shift) .modalActions, #dialog:has(#shift) #error:empty { display:none }
+#dialog:has(#shift) .modalBody { padding:16px 24px 20px }
+#dialog:has(#shift) .modalHead { position:sticky; top:0; z-index:3 }
+#dialog:has(.sh-cover) { width:min(600px,96vw) }
+#bookStatus:not([hidden]) {
+  display:block; text-align:left; width:100%; padding:10px 16px; color:#075867;
+  background:#e4f5f3; border:1px solid #a4d7d1; border-radius:7px; margin-bottom:10px; font-weight:650;
+}
+#bookStatus.attention { background:#fff3e4; color:#923612; border-color:#f5c38d }
+#shAdvice:not([hidden]) { color:#8b310f; background:#fff1df; border-left:4px solid #d47427; padding:9px 12px; border-radius:5px; margin-top:7px; overflow-wrap:anywhere; font-size:14px; line-height:1.6 }
+#shError:not(:empty) { color:#9a2710; margin-bottom:8px; font-weight:600 }
+#shift { font-size:14px; line-height:1.55; color:#16394b; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#shift * { min-width:0 }
+#shift [hidden] { display:none }
+#shift b { font-weight:700; color:#112f44 }
+#shift small { font-size:13px; color:#52697c }
+#shift :is(button,select,input) {
+  padding:7px 10px; min-height:38px; border:1px solid #c3d2db; border-radius:7px;
+  background-color:white; color:#16394b; font:inherit; line-height:1.4; max-width:100%; margin:0;
+}
+#shift button { display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; font-weight:600 }
+#shift button:enabled:hover { background:#ebf4f7; border-color:#609aac }
+#shift .sh-main { background:#096373; color:#fff; border-color:#096373 }
+#shift .sh-main:enabled:hover { background:#104458 }
+#shift button:disabled { opacity:.5; cursor:wait }
+#shift :focus-visible,#bookStatus:focus-visible { outline:3px solid #0077a7; outline-offset:2px }
+#shift a { display:inline-block; color:#075f77; text-decoration:underline; margin-left:6px }
+#shift article.sh-paper { display:block; margin:10px 0 0 }
+#shift .sh-editor { scroll-margin-top:78px }
+#shift :is(input,select,button,summary) { scroll-margin-block:85px 16px }
+#shift .sh-paper .sh-row:last-child > div { display:flex; flex-wrap:wrap; gap:6px }
+#shift :is(.sh-cover,.sh-row,.sh-nav,.sh-refs) { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+#shift .sh-cover { background:#123748; padding:22px; border-radius:12px; color:#d5f6ee; gap:16px }
+.sh-cover h3 { font-size:24px; color:white; margin:0 }
+.sh-cover p { margin:4px 0 }
+.sh-nav { margin:12px 0 5px }
+#shift .sh-nav select { width:auto; flex:1 1 230px }
+.sh-row { justify-content:space-between }
+#shift .sh-head { padding:0 0 15px; color:#4d6978; gap:12px }
+#shift .sh-head b { font-size:17px }
+.sh-ledger { line-height:1.3 }
+#shift .sh-ledger b { font-size:24px; color:#09576a; padding:0 3px }
+.sh-ledger small { display:block; margin-top:4px }
+.sh-split { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+#shChart { align-self:start }
+#shChart[aria-busy=true] { opacity:.5 }
+#shList { border-left:1px solid #dae4e9; padding-left:20px }
+.sh-result { padding:15px 18px; background:#e0f4ee; color:#095e50; border-radius:10px; border-left:5px solid }
+.sh-result strong { display:block; font-size:clamp(1.35rem,2vw,1.75rem); line-height:1.4; margin:3px 0 }
+.sh-result p { margin:6px 0 0; font-weight:bold }
+.sh-caption { font-size:14px; font-weight:650; margin:15px 0 4px }
+.sh-car { padding:12px 0; border-top:1px dashed #bed1dc; font-size:13px; color:#4a677c }
+.sh-car .sh-row { font-size:15px; margin-bottom:3px }
+.sh-car strong { color:#0c645c }
+.sh-car.over strong,.sh-paper strong { color:#a63814 }
+.sh-meter {
+  height:17px; background:#e5edf3; border-radius:4px; margin:8px 0; position:relative;
+  display:flex; overflow:hidden;
+}
+.sh-meter i { display:block; box-shadow:inset -1px 0 #fffd }
+.sh-meter span { position:absolute; right:0; height:100%; box-shadow:inset 2px 0 #8b2909;
+  background:repeating-linear-gradient(-55deg,#b53d1c 0 5px,#ffd4a4 5px 8px) }
+.sh-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px }
+.sh-refs strong { margin-left:auto }
+.sh-paper { border:1px solid #c7d7df; border-radius:10px; margin:10px 0 0; padding:12px; background:#fff; line-height:1.65 }
+.sh-paper .sh-row:first-child { margin-bottom:5px; font-size:16px }
+.sh-paper small { flex:1 1 130px }
+.sh-paper .sh-row:first-child small { text-align:right }
+.sh-reason, #shDelta, #shMessage:not(:empty), #shAlert {
+  padding:7px 10px; background:#e8f5f1; color:#095944; border-radius:6px; margin:8px 0; font-weight:600;
+}
+#shift .warn,#shAlert { color:#963315; background:#fff0de }
+#shAlert { position:sticky; top:59px; z-index:1; box-shadow:0 3px 8px #1233 }
+#shAlert button { margin-left:8px }
+#shift details { margin-top:15px; border-block:1px solid #d9e5eb }
+#shift summary { cursor:pointer; font-weight:600; padding:10px 0 }
+#shift details section { padding:10px 0; border-top:1px dashed #c5d5df }
+#shift label { display:block; color:#314d60; font-size:13px; margin:10px 0; font-weight:600 }
+#shift input { display:block; width:100%; font-size:14px; margin-top:4px; padding:7px; font-weight:400 }
+#shift input[type=checkbox] { display:inline-block; width:18px; min-height:18px; vertical-align:middle; margin:0 6px 0 0 }
+#shift .sh-check { background:#fff4df; padding:10px; border-radius:8px }
+.sh-fields { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:6px; padding:10px; margin:10px 0; border-radius:8px; background:#f0f5f8; align-items:end }
+#shift .sh-fields label { margin:0 }
+.sh-fields label:nth-child(2) { grid-column:span 2 }
+.sh-fields button { grid-column:3 }
+@media (prefers-reduced-motion:no-preference) {
+  #shift .sh-result p, #shMessage:not(:empty) { animation:sh-change 520ms ease-out }
+  @keyframes sh-change { from { transform:translateY(5px); opacity:.5 } }
+}
+@media(max-width:930px) {
+  .linkHead:has([data-do="link:shift"]) { flex-wrap:wrap }
+  .linkActions:has([data-do="link:shift"]) { max-width:100%; flex-wrap:wrap }
+}
+@media(max-width:780px) {
+  #dialog:has(#shift) .modalBody { padding:12px }
+  .sh-split { grid-template-columns:1fr; gap:12px }
+  #shList { border:none; padding:0 }
+  #shift .sh-split:has(.sh-editor) #shList { grid-row:1 }
+  #shift .sh-row { gap:5px }
+  #shift :is(button,select,input) { min-height:42px }
+  #shift input { font-size:16px }
+  #shift .sh-nav select { flex-basis:100% }
+  .sh-cover h3 { font-size:20px }
+  #shift .sh-head b { font-size:16px }
+  #shift .sh-head { font-size:13px; padding-bottom:10px; gap:6px }
+  #shift .sh-ledger small { display:inline-block; margin-left:6px }
+  .sh-result { padding:10px 12px }
+  #shift .sh-car .sh-row { font-size:14px }
+  #shift .sh-cover { padding:14px; gap:7px }
+  #shift .sh-cover svg { width:54px }
+  .sh-fields { grid-template-columns:1fr 1fr }
+  .sh-fields label:nth-child(2) { grid-column:auto }
+  .sh-fields button { grid-column:auto }
+  #shift .sh-ledger b { font-size:20px }
+  #shift .sh-paper { padding:10px }
+}

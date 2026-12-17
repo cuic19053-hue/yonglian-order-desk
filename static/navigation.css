@@ -1,0 +1,93 @@
+header .bar {
+  gap: clamp(14px, 2.5vw, 46px);
+}
+header nav {
+  gap: clamp(4px, 1vw, 20px);
+}
+.bar .btn.nav {
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.bar .tools {
+  gap: 8px;
+}
+.bar .tools .btn {
+  padding-inline: 12px;
+}
+#footer:has([data-do="dispatch"]) {
+  flex-wrap: wrap;
+}
+#footer:has([data-do="dispatch"]) .actions {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#footer:has([data-do="dispatch"]) .btn {
+  padding: 0 10px;
+}
+@media (max-width: 1200px) {
+  .bar .btn.nav {
+    font-size: 14px;
+  }
+  .bar .btn.nav svg,
+  .bar #help {
+    display: none;
+  }
+  .bar .tools .btn {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 950px) {
+  header .bar {
+    gap: 6px;
+  }
+  .bar nav {
+    overflow-x: auto;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 620px) {
+  .bar #wxButton {
+    position: static;
+    height: 32px;
+  }
+  .bar nav {
+    padding-right: 0;
+    gap: 0;
+  }
+  .bar .btn.nav {
+    font-size: 13px;
+    padding: 0 3px;
+  }
+  .bar .tools .btn {
+    font-size: 12px;
+    padding-inline: 7px;
+    gap: 2px;
+  }
+  .bar .tools svg {
+    display: none;
+  }
+  .bar .tools {
+    gap: 4px;
+  }
+  .bar .brand {
+    gap: 4px;
+  }
+  #footer:has([data-do="dispatch"]) .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #footer:has([data-do="dispatch"]) .btn {
+    font-size: 13px;
+    padding: 0 8px;
+    gap: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .bar .brand img {
+    display: none;
+  }
+  .bar .btn.nav {
+    font-size: 12px;
+  }
+}

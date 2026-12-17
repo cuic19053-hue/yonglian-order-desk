@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>永润智配 · 微信模拟接单</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/navigation.css" />
+    <link rel="stylesheet" href="/dispatch.css" />
+    <link rel="stylesheet" href="/industrial.css" />
+    <link rel="stylesheet" href="/chat.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/common.js"></script>
+    <script defer src="/chat.js"></script>
+  </head>
+  <body class="ops lab">
+    <header>
+      <div class="frame bar">
+        <a class="brand" href="/"
+          ><img src="/mark.svg" width="37" height="37" alt="" />永润智配</a
+        >
+        <nav id="sections" aria-label="业务导航"></nav>
+        <div class="tools"><a class="btn" href="/">返回接单台</a></div>
+      </div>
+    </header>
+    <div class="rail frame">
+      <span class="sys"><i></i>本机工作站</span><span id="route"></span
+      ><time id="clock"></time>
+    </div>
+    <main class="frame">
+      <div class="labTitle">
+        <h1>微信模拟接单</h1>
+        <div id="choices" role="group" aria-label="切换会话">
+          <button data-case="school">图文混合单</button>
+          <button data-case="rice">大米加单</button>
+          <button data-case="review">改单疑问</button>
+        </div>
+        <div class="switcher">
+          <span id="model"></span
+          ><button class="btn" id="recognize">本机重识别</button>
+        </div>
+      </div>
+      <div id="info" role="status" hidden></div>
+      <div class="labGrid" id="workbench" aria-busy="true" hidden>
+        <section class="panel">
+          <div class="head">
+            <h2 id="group"></h2>
+            <button id="filter" aria-pressed="false">只看下单人</button>
+          </div>
+          <div id="thread"></div>
+          <div class="labFoot" id="counts"></div>
+        </section>
+        <section class="panel">
+          <div class="head">
+            <h2 id="buyer"></h2>
+            <span id="flag"></span>
+          </div>
+          <div id="receipt"></div>
+          <div class="labFoot labConfirm">
+            <span id="summary"></span
+            ><button class="btn" id="linkOrder">仓库联动</button
+            ><button class="btn primary" id="proceed">生成接单草稿</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div id="toast" role="status"></div>
+    <dialog id="photo">
+      <div class="modalHead">
+        <h2>采购单原图</h2>
+        <button id="dismiss" class="btn">关闭</button>
+      </div>
+      <img alt="模拟采购单" />
+    </dialog>
+  </body>
+</html>

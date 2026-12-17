@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大米加单 · 同单对照与动效回放</title>
+<style>
+* { box-sizing: border-box }
+body { font: 15px/1.55 "Microsoft YaHei UI", "PingFang SC", sans-serif; color: #123448; background: #f1f5f6; margin: 0 }
+main { width: min(1510px, 96%); margin: 0 auto; padding: 18px 0 24px }
+header, nav, figcaption, footer, .group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+header, figcaption, nav { justify-content: space-between }
+header { border-bottom: 1px solid #c0d0d4; padding-bottom: 14px }
+h1 { margin: 0; font-size: clamp(21px,2.2vw,29px); line-height: 1.3 }
+small { color:#42616d; font-size: 13px }
+nav { margin-top: 14px }
+button, select, a { color: #075b56; font: inherit; font-weight: 600; text-underline-offset: 4px }
+button, select { border: 1px solid #b4c9cc; border-radius: 6px; padding: 7px 14px; min-height: 42px; background: white; cursor: pointer }
+button:hover, select:hover { border-color:#00645f }
+button[aria-pressed=true] { color: white; background: #075b56; border-color: #075b56 }
+:focus-visible { outline: 3px solid #da7b05; outline-offset: 3px }
+#caption { border-left: 4px solid #edaa31; padding: 7px 12px; background: white; margin: 14px 0 10px }
+#frames { display: flex; justify-content: center; gap: 16px }
+figure { flex: 1; min-width: 0; margin: 0; max-width: 1440px }
+figcaption { padding: 2px 0 7px }
+figcaption span { color: #496673; font-size: 13px }
+img, video { display: block; width: 100%; height: auto; border: 1px solid #bccacf; border-radius: 7px }
+#frames.phone figure { max-width: min(390px, max(255px, calc((100svh - 282px) * .462))) }
+video { max-height: 70svh; background: #0e2637; margin-top: 10px }
+footer { border-top: 1px solid #c0d0d4; margin-top: 18px; padding-top: 12px; column-gap: 16px }
+[hidden] { display: none !important }
+@media(max-width:780px) {
+  main { width: 94%; padding-top: 12px }
+  button, select { font-size: 14px; padding: 6px 9px; min-height: 44px }
+  #frames { flex-direction: column; align-items: center }
+  #frames figure, #frames.phone figure { width: 100%; max-width: 100% }
+  #frames.phone figure { max-width: 390px }
+  .group { gap: 5px }
+  nav .group { width: 100% }
+  nav button { flex: 1 }
+  nav select { width: 100% }
+}
+</style>
+<main>
+  <header>
+    <div><small>永润智配　/　01　模拟消息接单与配送</small>
+      <h1>首车签了 70 袋，余下的 30 袋在哪？</h1></div>
+    <div class="group" role="group" aria-label="录制设备">
+      <button data-window="桌面" aria-pressed="true">桌面</button>
+      <button data-window="手机" aria-pressed="false">手机</button>
+    </div>
+  </header>
+  <nav aria-label="查看验收资料">
+    <div class="group">
+      <select id="scene" aria-label="业务节点">
+        <optgroup label="同一窗口对照">
+          <option value="预览">01　订量从 80 到 100</option>
+          <option value="待核">02　收到「先送 70」</option>
+          <option value="到仓12">03　调入 12 袋</option>
+          <option value="首车签后">04　首车签收后再调入 18 袋</option>
+          <option value="两车" selected>05　第二车发出</option>
+          <option value="查回单">06　复查第一车</option>
+        </optgroup>
+        <optgroup label="改后补测">
+          <option value="签齐">签齐 100 袋</option>
+          <option value="总量未核">改总量待核</option>
+          <option value="实物复核">仓库复核</option>
+          <option value="减量生效">改量生效</option>
+          <option value="二次减量">再次人工减量</option>
+          <option value="分笔回单">同车分笔签收</option>
+          <option value="回单重试">查历史失败</option>
+          <option value="回执丢失">保存回执丢失</option>
+          <option value="他岗更新">他岗先更新</option>
+        </optgroup>
+      </select>
+      <button data-mode="both" aria-pressed="true">对照</button>
+      <button data-mode="before" aria-pressed="false">改前</button>
+      <button data-mode="after" aria-pressed="false">改后</button>
+    </div>
+    <div class="group" role="group" aria-label="浏览器录屏">
+      <button data-mode="首车到签齐" aria-pressed="false">▶ 分车签收</button>
+      <button data-mode="改量复核" aria-pressed="false">▶ 改量纠错</button>
+    </div>
+  </nav>
+  <p id="caption" role="status"></p>
+  <section id="frames" aria-label="实测截图">
+    <figure id="before"><figcaption><strong>改前</strong><span></span><a target="_blank" rel="noopener">查看原图</a></figcaption><img alt=""></figure>
+    <figure id="after"><figcaption><strong>改后</strong><span></span><a target="_blank" rel="noopener">查看原图</a></figcaption><img alt=""></figure>
+  </section>
+  <video id="movie" controls playsinline hidden preload="metadata"></video>
+  <footer>
+    <strong>本机存档 YR-00007 V15</strong>
+    <a href="YR-00007-V15-交接单.txt">交接单</a>
+    <a href="YR-00007-V15-车次回单.csv">车次回单</a>
+    <a href="YR-00007-V15-履约流水.csv">履约流水</a>
+    <a href="YR-00007-V15-当前备货.csv">当前备货</a>
+    <small>截图与录屏使用独立临时订单。全部为合成演示，未接入实际库存、个人微信或阳光平台。</small>
+  </footer>
+</main>
+<script>
+const notes = {
+  预览: "采购表 80 袋加语音样例 20 袋。现货可配 70 袋，预览不占库存。",
+  待核: "客户没说单位。先保留原话，订量仍为 100 袋。",
+  到仓12: "首车 70 袋在途。调入的 12 袋可以补拣，已签仍为 0 袋。",
+  首车签后: "先签首车，再到仓 18 袋。可拣 30 袋，未签仍为 30 袋。",
+  两车: "第二车实发 30 袋。第一车已经签齐，仍可从分车记录查 QD-01。",
+  查回单: "核对 QD-01 对应的 V12。当时已到仓 12 袋，后到的 18 袋没有改写旧车。",
+  签齐: "第二车单独签收 30 袋，累计 100 袋，未签归零。",
+  总量未核: "另一个样例中，先送 61 袋已确认，总量改成 70 还需核实单位。",
+  实物复核: "仓库已拣 80 袋，减量前要复核退拣 10 袋。订量暂时仍为 100 袋。",
+  减量生效: "实退填 9 袋被拦下，改成 10 袋后复核通过。总量 70 袋，首车最多发 61 袋。",
+  二次减量: "客户原话改成 70 袋，之后另有一次人工复核改到 60 袋。分别保留原话和实物复核凭证。",
+  分笔回单: "西红柿一共 11 斤。第一车实发 6 斤，点 H-2 可查到当时只签了 2 斤。",
+  回单重试: "模拟历史记录读取失败，保留目标回单，恢复后可重试。",
+  回执丢失: "拣货 45 袋已经写入。回执丢失后只读取新增记录，避免重复提交。",
+  他岗更新: "尝试登记签收 11 袋时，另一人先拣了 4 袋。此时没有新增签收。",
+  首车到签齐: "浏览器录屏。到仓 12 袋 → 签首车 → 到仓 18 袋 → 补送 30 袋 → 查旧回单 → 签齐。",
+  改量复核: "浏览器录屏。核对先送 61 袋与总量 70 袋，检查错填退拣数后的纠正。"
+};
+const el = id => document.getElementById(id);
+let device = "桌面", mode = "both";
+function render() {
+  const scene = el("scene").value;
+  const paired = el("scene").selectedIndex < 6 || (["回执丢失","二次减量"].includes(scene) && device === "手机");
+  if (!paired && ["before","both"].includes(mode)) mode = "after";
+  const video = !["both","before","after"].includes(mode);
+  for (const b of document.querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode || b.dataset.window === device));
+    b.hidden = !paired && ["before","both"].includes(b.dataset.mode);
+  }
+  el("caption").textContent = notes[video ? mode : scene];
+  el("frames").hidden = video;
+  el("frames").classList.toggle("phone", device === "手机");
+  const movie = el("movie");
+  movie.pause();
+  movie.hidden = !video;
+  if (video) {
+    movie.setAttribute("aria-label", device + mode);
+    movie.src = device + "-" + mode + ".webm";
+    return;
+  }
+  for (const id of ["before", "after"]) {
+    const figure = el(id);
+    figure.hidden = mode !== "both" && id !== mode;
+    if (figure.hidden) continue;
+    const label = figure.querySelector("strong").textContent;
+    const file = [label,device,scene].join("-") + ".png";
+    figure.querySelector("a").href = file;
+    figure.querySelector("span").textContent = device === "桌面" ? "1440 × 900" : "390 × 844";
+    const img = figure.querySelector("img");
+    img.src = file;
+    img.alt = [device, label, scene].join(" · ");
+  }
+}
+el("scene").onchange = () => { mode = "both"; render(); };
+for (const b of document.querySelectorAll("button")) b.onclick = () => {
+  if (b.dataset.window) device = b.dataset.window;
+  else mode = b.dataset.mode;
+  render();
+};
+render();
+</script>
+</html>

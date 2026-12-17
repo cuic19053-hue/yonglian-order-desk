@@ -60,7 +60,12 @@ class ImageSource(unittest.TestCase):
         target = self.put(self.root / "elsewhere", self.raw)
         dest = self.msg / "ImageTemp" / f"42_{self.ts}_mid_temp"
         dest.parent.mkdir(parents=True)
-        dest.symlink_to(target)
+        try:
+            dest.symlink_to(target)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows 当前账户无权创建符号链接（WinError 1314）")
+            raise
         self.assertNotIn("photo", self.fetch())
 
     def test_image_file_requires_verified_hash(self):

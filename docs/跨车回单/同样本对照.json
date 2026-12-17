@@ -1,0 +1,595 @@
+[
+  {
+    "case": "正常",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 45,
+    "result": {
+      "number": "HD-01",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "25",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "20",
+          "unresolved": "0"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "25",
+          "remaining": "15"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "20",
+          "remaining": "10"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "45",
+      "baseline": "45",
+      "accepted": "45",
+      "unresolved": "0",
+      "gap": "0",
+      "matches": 2,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "改车号",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 25,
+    "result": {
+      "number": "HD-01",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "25",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-5",
+          "driver": "乙车",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "mismatch",
+          "reason": "车号与配送员不符 · 发车登记为 甲车",
+          "take": "0",
+          "unresolved": "20"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "25",
+          "remaining": "15"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "0",
+          "remaining": "30"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "45",
+      "baseline": "45",
+      "accepted": "25",
+      "unresolved": "20",
+      "gap": "20",
+      "matches": 1,
+      "mismatches": 1,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "重复行",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 45,
+    "result": {
+      "number": "HD-01",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "25",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "20",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "20",
+          "unit": "袋",
+          "index": 3,
+          "code": "duplicate",
+          "reason": "行号重复 · 同第 2 行，只计一次",
+          "take": "0",
+          "unresolved": "20"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "25",
+          "remaining": "15"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "20",
+          "remaining": "10"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "65",
+      "baseline": "65",
+      "accepted": "45",
+      "unresolved": "20",
+      "gap": "20",
+      "matches": 2,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "车号和配送员均缺",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 25,
+    "result": {
+      "number": "HD-01",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "25",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "",
+          "driver": "",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "ambiguous",
+          "reason": "车次歧义，查发车记录 · F-6-5 / F-6-6",
+          "take": "0",
+          "unresolved": "20"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "25",
+          "remaining": "15"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "0",
+          "remaining": "30"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "45",
+      "baseline": "45",
+      "accepted": "25",
+      "unresolved": "20",
+      "gap": "20",
+      "matches": 1,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "历史重号",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 0,
+    "result": {
+      "number": "old-A",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "used",
+          "reason": "回单重号 · 已登记于 F-6-5 · OLD-A · V7",
+          "take": "0",
+          "unresolved": "25"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "used",
+          "reason": "回单重号 · 已登记于 F-6-5 · OLD-A · V7",
+          "take": "0",
+          "unresolved": "20"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "0",
+          "remaining": "40"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "0",
+          "remaining": "30"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "45",
+      "baseline": "45",
+      "accepted": "0",
+      "unresolved": "45",
+      "gap": "45",
+      "matches": 0,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "乙车溢出",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 55,
+    "result": {
+      "number": "HD-01",
+      "rows": [
+        {
+          "ref": "1",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "25",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "25",
+          "unresolved": "0"
+        },
+        {
+          "ref": "2",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "37",
+          "unit": "袋",
+          "index": 2,
+          "code": "overflow",
+          "reason": "溢出 7袋，不挪到别车",
+          "take": "30",
+          "unresolved": "7"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "25",
+          "remaining": "15"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "30",
+          "remaining": "0"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "62",
+      "baseline": "62",
+      "accepted": "55",
+      "unresolved": "7",
+      "gap": "7",
+      "matches": 1,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "留出变体 · 三车乱序且同名",
+    "order": 7,
+    "version": 10,
+    "line": "1",
+    "synthetic_reference": 58,
+    "result": {
+      "number": "THREE",
+      "rows": [
+        {
+          "ref": "9",
+          "trip": "F-7-9",
+          "driver": "早班",
+          "qty": "16",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "16",
+          "unresolved": "0"
+        },
+        {
+          "ref": "4",
+          "trip": "F-7-7",
+          "driver": "早班",
+          "qty": "20",
+          "unit": "袋",
+          "index": 2,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "20",
+          "unresolved": "0"
+        },
+        {
+          "ref": "7",
+          "trip": "F-7-9",
+          "driver": "早班",
+          "qty": "13",
+          "unit": "袋",
+          "index": 3,
+          "code": "overflow",
+          "reason": "溢出 2袋，不挪到别车",
+          "take": "11",
+          "unresolved": "2"
+        },
+        {
+          "ref": "2",
+          "trip": "F-7-8",
+          "driver": "午班",
+          "qty": "11",
+          "unit": "袋",
+          "index": 4,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "11",
+          "unresolved": "0"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-7-7",
+          "driver": "早班",
+          "sent": "33",
+          "signed": "0",
+          "available": "33",
+          "take": "20",
+          "remaining": "13"
+        },
+        {
+          "id": "F-7-8",
+          "driver": "午班",
+          "sent": "29",
+          "signed": "0",
+          "available": "29",
+          "take": "11",
+          "remaining": "18"
+        },
+        {
+          "id": "F-7-9",
+          "driver": "早班",
+          "sent": "38",
+          "signed": "11",
+          "available": "27",
+          "take": "27",
+          "remaining": "0"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "89",
+      "total": "60",
+      "baseline": "60",
+      "accepted": "58",
+      "unresolved": "2",
+      "gap": "2",
+      "matches": 3,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  },
+  {
+    "case": "反例 · 两笔独立的七袋",
+    "order": 6,
+    "version": 8,
+    "line": "10",
+    "synthetic_reference": 19,
+    "result": {
+      "number": "EQUAL",
+      "rows": [
+        {
+          "ref": "3",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "7",
+          "unit": "袋",
+          "index": 1,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "7",
+          "unresolved": "0"
+        },
+        {
+          "ref": "4",
+          "trip": "F-6-5",
+          "driver": "甲车",
+          "qty": "7",
+          "unit": "袋",
+          "index": 2,
+          "code": "suspect",
+          "reason": "同车同量疑似重复 · 核对第 1 行",
+          "take": "0",
+          "unresolved": "7"
+        },
+        {
+          "ref": "5",
+          "trip": "F-6-6",
+          "driver": "乙车",
+          "qty": "5",
+          "unit": "袋",
+          "index": 3,
+          "code": "match",
+          "reason": "车号与余量相符",
+          "take": "5",
+          "unresolved": "0"
+        }
+      ],
+      "cars": [
+        {
+          "id": "F-6-5",
+          "driver": "甲车",
+          "sent": "60",
+          "signed": "20",
+          "available": "40",
+          "take": "7",
+          "remaining": "33"
+        },
+        {
+          "id": "F-6-6",
+          "driver": "乙车",
+          "sent": "40",
+          "signed": "10",
+          "available": "30",
+          "take": "5",
+          "remaining": "25"
+        }
+      ],
+      "warning": "",
+      "unit": "袋",
+      "capacity": "70",
+      "total": "19",
+      "baseline": "19",
+      "accepted": "12",
+      "unresolved": "7",
+      "gap": "7",
+      "matches": 2,
+      "mismatches": 0,
+      "excluded": 0
+    }
+  }
+]

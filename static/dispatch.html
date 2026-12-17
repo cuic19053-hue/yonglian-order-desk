@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>永润智配 · 计调配送</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/navigation.css" />
+    <link rel="stylesheet" href="/dispatch.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/common.js"></script>
+    <script defer src="/shortages.js"></script>
+    <script defer src="/handoff.js"></script>
+    <script defer src="/freight.js"></script>
+    <script defer src="/shift.js"></script>
+    <script defer src="/receipt-check.js"></script>
+    <script defer src="/link.js"></script>
+    <script defer src="/work.js"></script>
+    <script defer src="/dispatch.js"></script>
+    <link rel="stylesheet" href="/industrial.css" />
+    <link rel="stylesheet" href="/station.css" />
+    <link rel="stylesheet" href="/link.css" />
+    <link rel="stylesheet" href="/freight.css" />
+    <link rel="stylesheet" href="/receipt-check.css" />
+    <link rel="stylesheet" href="/shift.css" />
+    <script defer src="/yl-third.js"></script>
+  </head>
+  <body class="ops">
+    <header>
+      <div class="bar frame">
+        <a class="brand" href="/"
+          ><img src="/mark.svg" width="37" alt="" />永润智配</a
+        >
+        <nav id="sections" aria-label="业务导航"></nav>
+        <div class="tools" id="tools"></div>
+      </div>
+    </header>
+    <div class="rail frame">
+      <span class="sys"><i></i>本机工作站</span><span id="route"></span
+      ><time id="clock"></time>
+    </div>
+    <main class="frame" id="content" aria-busy="true">正在读取本机订单…</main>
+    <dialog id="dialog">
+      <form id="form">
+        <div class="modalHead">
+          <h2 id="modalTitle"></h2>
+          <button
+            type="button"
+            class="icon"
+            id="closeDialog"
+            aria-label="关闭"
+          ></button>
+        </div>
+        <div class="modalBody">
+          <div id="fields"></div>
+          <p role="alert" id="error"></p>
+          <div class="modalActions">
+            <button type="button" id="cancel" class="btn">取消</button
+            ><button class="btn primary" type="submit" id="ok">确认</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+    <input type="file" id="upload" accept=".csv,.xlsx" hidden />
+    <div id="toast" role="status"></div>
+  </body>
+</html>

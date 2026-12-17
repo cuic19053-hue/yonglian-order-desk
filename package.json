@@ -1,0 +1,24 @@
+{
+  "name": "yongrun-dispatch",
+  "private": true,
+  "scripts": {
+    "build": "esbuild web/warehouse.js web/sheets.js --bundle --minify --format=esm --outdir=static",
+    "test": "python3 -m unittest discover -s tests",
+    "test:ops": "node tests/dispatch.cjs",
+    "test:finals": "node tests/finals.cjs",
+    "test:transfers": "node tests/transfers.cjs",
+    "test:link": "node tests/link.cjs",
+    "test:chat": "node tests/chat.cjs",
+    "test:media": "node tests/browser.cjs && node tests/wechat.cjs"
+  },
+  "dependencies": {
+    "three": "0.182.0",
+    "read-excel-file": "6.0.3",
+    "papaparse": "5.7.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "playwright-core": "1.57.0"
+  }
+}

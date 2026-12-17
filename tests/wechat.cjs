@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process"),
   fs = require("node:fs"),
   os = require("node:os"),
@@ -25,7 +25,7 @@ async function go() {
       .locator('[data-do="' + k + '"]')
       .first()
       .click();
-  const shot = (n) => page.screenshot({ path: "/tmp/yr-wx-" + n + ".png" });
+  const shot = (n) => page.screenshot({ path: path.join(dir, n + ".png") });
   const errors = [];
   page.on("request", (r) => {
     if (/upload|wechat-photo/.test(r.url())) errors.push("unexpected upload");
@@ -77,6 +77,21 @@ async function go() {
   };
   await stateCheck();
   await shot("order");
+  const [linked] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.click("a.openTwin"),
+  ]);
+  linked.on("pageerror", (e) => errors.push(e.message));
+  await linked.waitForSelector("#incoming .msgBody");
+  assert.match(linked.url(), /tab=link&id=3/);
+  assert.equal(await linked.locator("#simulate").count(), 0);
+  assert.match(await linked.innerText("#incoming"), /土豆/);
+  await linked
+    .locator("#locationBar button")
+    .filter({ hasText: "鸡蛋" })
+    .click();
+  assert.match(await linked.innerText("#current"), /鸡蛋/);
+  await linked.close();
   await click("wx-start");
   await page.check("#allChats");
   await page.selectOption("#wxMode", "all");
@@ -115,15 +130,6 @@ go()
   })
   .finally(async () => {
     await browser?.close();
-    srv?.kill();
-    for (const f of [
-      "orders.db",
-      "orders.db-wal",
-      "orders.db-shm",
-      "orders.db-journal",
-    ]) {
-      const p = path.join(dir, f);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    }
-    fs.rmdirSync(dir);
+    srv?.kill("SIGKILL");
+    fs.rmSync(dir, { recursive: true, force: true });
   });

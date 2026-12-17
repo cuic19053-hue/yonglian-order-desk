@@ -59,6 +59,28 @@ class WX(unittest.TestCase):
         self.assertEqual(self.order(2)["rows"][0]["qty"], 12)
         self.assertEqual(self.order(3)["rows"][0]["qty"], 8)
 
+    def test_linked_notes_and_successor(self):
+        import linking
+
+        self.run_batch(self.batch(text(1, content="大米100袋")))
+        with app.database() as db:
+            app.change(db, self.order(2), {"action": "confirm"})
+        notes = self.batch(
+            text(2, content="先送70袋"), text(3, content="剩下的什么时候到？")
+        )
+        self.assertEqual(self.run_batch(notes)["orders"][0]["id"], 2)
+        self.assertEqual(self.run_batch(notes)["skipped"], 2)
+        s = self.order(2)
+        self.assertEqual(s["messages"][-1]["intent"]["kind"], "progress")
+        self.assertEqual(s["rows"][0]["qty"], 100)
+        self.run_batch(self.batch(text(4, "乙", content="大米不要了")))
+        with app.database() as db:
+            self.assertIsNone(linking.watch(db, s)["successor"])
+        self.run_batch(self.batch(text(5, content="土豆3斤")))
+        with app.database() as db:
+            self.assertEqual(linking.watch(db, s)["successor"], 4)
+        self.assertTrue(self.order(2)["confirmed"])
+
     def test_closed(self):
         self.run_batch(self.batch(text(1)))
         with app.database() as db:

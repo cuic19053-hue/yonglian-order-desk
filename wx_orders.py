@@ -13,15 +13,12 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
+from linking import instruction
 from voice_runtime import command as voice_command
 from wx_match import orderlike
 
 ROOT = Path(__file__).resolve().parent
-cli_python = Path(
-    os.environ.get(
-        "WECHAT_CLI_PYTHON", Path.home() / ".local/share/uv/tools/wechat-cli/bin/python"
-    )
-)
+cli_python = Path(os.environ.get("WECHAT_CLI_PYTHON") or "")
 reader_lock = threading.Lock()
 preview_lock = threading.Lock()
 previews = OrderedDict()
@@ -41,8 +38,8 @@ def setup(db):
 
 
 def read(b):
-    if not cli_python.is_file():
-        raise ValueError("未找到本机 wechat-cli，请检查安装或 WECHAT_CLI_PYTHON")
+    if not cli_python.is_absolute() or not cli_python.is_file():
+        raise ValueError("默认关闭本机微信读取。仅在获授权后配置 WECHAT_CLI_PYTHON 绝对路径。")
     with reader_lock:
         try:
             r = subprocess.run(
@@ -304,16 +301,25 @@ def commit(b, database, load, create, ingest):
             older = m["rank"] < latest[route]
             stream = backfills if older else states
             s = stream.get(route)
-            if not s or s["confirmed"] or len(s["messages"]) >= 120:
+            note = bool(s and s["confirmed"] and instruction(m["text"], confirmed=True))
+            if not s or (s["confirmed"] and not note) or len(s["messages"]) >= 120:
                 title = m["chat"][:30] + (
                     " · " + m["author"][:16] if m["group"] else ""
                 )
                 s = stream[route] = create(db, title, wx_source=m["sender"])
+            if not older:
+                s["wx_route"] = route
             meta = dict(id=m["id"], at=m["at"], kind=m["kind"], group=m["group"])
             if m.get("source"):
                 meta.update(source=m["source"], corrected=m.get("corrected", False))
             s = ingest(
-                db, s, m["text"], author=m["author"], clock=m["at"][5:16], wechat=meta
+                db,
+                s,
+                m["text"],
+                author=m["author"],
+                clock=m["at"][5:16],
+                wechat=meta,
+                delivery_note=note,
             )
             db.execute("INSERT INTO wx_seen VALUES (?,?)", (m["id"], s["id"]))
             if not older:
