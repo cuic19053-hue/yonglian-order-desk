@@ -26,6 +26,11 @@
     label.long{grid-column:1/-1}input,textarea{width:100%;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
     textarea{resize:vertical;line-height:1.45}
     .edit{background:#fff6de;border-color:#ac7a29}
+    [aria-invalid=true]{border-color:#ac4024;background:#fff1eb}
+    #fix{color:#8a3116;font-weight:600;text-align:left;border:0;background:#fff0e8;width:100%;margin-bottom:12px;overflow-wrap:anywhere}
+    #advice{border-left:3px solid #b28742;padding:4px 10px;font-weight:550;margin-top:14px;overflow-wrap:anywhere}
+    #restore{padding:5px 8px;color:#125a49}
+    #jump{display:none}
     small,#hint,#scope{font-size:13px;color:#48655d}
     #hint{margin:12px 0 0}#basis{display:block;margin-top:12px;overflow-wrap:anywhere}
     #outcome{padding:15px 18px;background:#104c40;color:white;border-radius:10px}
@@ -44,22 +49,27 @@
     #note{font-size:13px;display:block;color:#8e461d}
     @media(max-width:710px){main{display:flex;flex-direction:column}header,footer,section,article{padding:14px}section{border:0}
     header{position:sticky;top:0;background:white;z-index:1}#fields{gap:8px;margin:10px 0}td{font-size:13px}footer .line{justify-content:flex-start}
+    #jump{display:block;width:100%;font-size:13px;padding:6px 10px;color:white;background:#145743;overflow-wrap:anywhere}
+    #jump[data-warn=true]{background:#76391f}#fields,#outcome,input,textarea{scroll-margin-top:172px}
     dialog{max-height:96dvh}button{padding:8px}header small{font-size:12px}}
   `)
   root.adoptedStyleSheets=[css]
   root.innerHTML=`
     <dialog aria-labelledby="heading">
-      <header><div><small id="source"></small><h2 id="heading"></h2></div><button id="close" autofocus>返回业务页</button></header>
+      <header><div><small id="source"></small><h2 id="heading"></h2></div><button id="close" autofocus>返回业务页</button>
+        <button id="jump"></button></header>
       <main>
         <section>
           <div class="line"><h3>试算条件</h3><button id="variant">换个条件</button></div>
           <small id="basis" hidden></small><div id="fields"></div>
-          <div class="line"><button id="reset">还原样例</button><button id="keep">记为对照</button></div>
+          <button id="fix" hidden></button>
+          <div class="line"><button id="reset">还原样例</button><button id="keep">记为对照</button><button id="restore" hidden>还原带入</button></div>
           <p id="hint"></p>
         </section>
         <article>
           <div id="outcome" role="status"><div id="title"></div><p id="reason"></p></div>
-          <table><thead><tr><th>核对项</th><th>对照</th><th>本次</th></tr></thead><tbody></tbody></table>
+          <p id="advice"></p>
+          <table><thead><tr><th>核对项</th><th id="base-label">对照</th><th>本次</th></tr></thead><tbody></tbody></table>
           <details><summary id="changes">查看对照条件</summary><div id="values"></div></details>
           <p id="scope"></p>
         </article>
@@ -83,58 +93,98 @@
     if(typeof value==='string'||label.length>13)group.className='long'
     if(typeof value==='number'&&!(min<0))el.inputMode='numeric'
     el.maxLength=600;el.autocomplete='off';el.name=key
+    el.id='trial-'+key
     fields[key]=el
   }
   const collect=()=>Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value]))
-  const fill=v=>{for(const k in fields)fields[k].value=v[k]}
-  const assess=v=>{const input=kit.read(rule,v);return {input,result:rule.run(input,kit)}}
-  let baseline=assess(example),current,revision=0,source='合成样例'
+  const fill=v=>{for(const k in fields)fields[k].value=v[k]??''}
+  function assess(v,validate){
+    const input=kit.read(rule,v)
+    let advice=''
+    const result=rule.run(input,kit,s=>{advice=s})
+    validate?.(input)
+    return {input,result,advice}
+  }
+  let baseline=assess(example),reference=example,current,revision=0,source='合成样例',snapshot,guard
+  let problem
+  const jumpTo=el=>{el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+  $('#fix').onclick=()=>jumpTo(problem||$('#fields [name]'))
+  $('#outcome').tabIndex=-1
+  $('#jump').onclick=()=>jumpTo(current?$('#outcome'):(problem||$('#fields [name]')))
+  const restore=()=>reset(snapshot.values,'业务页快照',snapshot.basis,snapshot.validate)
   function render(){
     revision++
     $('#note').textContent=''
     $('tbody').replaceChildren()
     $('#values').replaceChildren()
-    $('#source').textContent=rule.no+'　'+rule.job+'　/　'+source+'对照'
+    $('#restore').hidden=!snapshot
+    $('#base-label').textContent=baseline?'对照':'未设对照'
+    $('#fix').hidden=true
+    problem=null
     let count=0
     for(const [k,label] of rule.fields){
-      const diff=String(baseline.input[k])!==fields[k].value.trim()
+      const original=String(reference[k]??'').trim()
+      const diff=original!==fields[k].value.trim()
+      fields[k].removeAttribute('aria-invalid')
+      fields[k].removeAttribute('aria-describedby')
       fields[k].classList.toggle('edit',diff)
       if(diff)count++
-      text($('#values'),'p',label+'　'+baseline.input[k]+(diff?' → '+(fields[k].value.trim()||'空'):''))
+      text($('#values'),'p',label+'　'+(original||'待补')+(diff?' → '+(fields[k].value.trim()||'空'):''))
     }
     $('#changes').textContent=count?'已改 '+count+' 项，查看前后条件':'查看对照条件'
     current=null
     try{
-      current=assess(collect())
+      current=assess(collect(),guard)
+      $('#advice').textContent=current.advice
       const [headline,rows,reason,warn]=current.result
       $('#title').textContent=headline;$('#reason').textContent=reason;$('#outcome').dataset.warn=String(warn)
-      const a=new Map([['结论',baseline.result[0]],...baseline.result[1]]),b=new Map([['结论',headline],...rows])
+      const a=new Map(baseline?[['结论',baseline.result[0]],...baseline.result[1]]:[]),b=new Map([['结论',headline],...rows])
       for(const key of new Set([...b.keys(),...a.keys()])){
         const tr=text($('tbody'),'tr','')
         text(tr,'td',key);text(tr,'td',a.get(key)??'—')
         const value=text(tr,'td',b.get(key)??'—')
-        if(a.get(key)!==b.get(key))value.className='diff'
+        if(baseline&&a.get(key)!==b.get(key))value.className='diff'
       }
     }catch(error){
+      for(const [key,label] of rule.fields){
+        const el=fields[key]
+        if(!el.value.trim()||error.message.includes(label)){
+          problem??=el
+          el.setAttribute('aria-invalid','true')
+          el.setAttribute('aria-describedby','fix')
+        }
+      }
+      problem??=Object.values(fields).find(el=>el===root.activeElement)
+      $('#fix').hidden=false
+      $('#fix').textContent=error.message
       $('#title').textContent='暂停试算';$('#reason').textContent=error.message;$('#outcome').dataset.warn='true'
     }
+    $('#source').textContent=rule.no+'　'+rule.job+'　/　'+source+(baseline?'对照':current?' · 已补齐':' · 待补条件')
+    $('#jump').textContent=current?'查看结果 · '+current.result[0]:'定位待修正条件'
+    $('#jump').dataset.warn=$('#outcome').dataset.warn
+    $('#advice').hidden=!current?.advice
+    if(!current)$('#advice').textContent=''
     $('table').hidden=!current
     $('#save').disabled=$('#keep').disabled=!current
   }
-  const reset=(values,label,basis='')=>{
-    baseline=assess(values)
+  const reset=(values,label,basis='',validate)=>{
+    guard=validate
+    // Keep missing or invalid source fields visible. Never substitute the example.
+    try{baseline=assess(values,guard)}catch{baseline=null}
+    reference=baseline?.input??values
     source=label
     $('#basis').hidden=!basis
     $('#hint').textContent=label==='合成样例'?rule.move:'修改任一条件即可复算。点「记为对照」后，下一次调整将与当前结果比较。'
     $('#basis').textContent=basis
-    fill(baseline.input)
+    if(!baseline)$('#hint').textContent='补齐条件后点「记为对照」再改数，即可比较两次结果。未设对照时，下载将以本次为对照。'
+    fill(reference)
     render()
   }
-  function open(values,basis){
+  function open(values,basis,validate){
     if(dialog.open)return
     if(values){
-      try{reset(values,'业务页快照',basis)}
-      catch(error){reset(example,'合成样例');$('#note').textContent='未带入原页，已显示样例。'+error.message}
+      snapshot={values:{...values},basis,validate}
+      restore()
     }
     if(!host.isConnected)document.body.append(host)
     dialog.showModal();dialog.scrollTop=0
@@ -142,6 +192,7 @@
   $('#fields').oninput=render
   dialog.onclose=()=>{if(!dialog.open){revision++;host.remove()}}
   $('#close').onclick=()=>dialog.close()
+  $('#restore').onclick=restore
   $('#reset').onclick=()=>reset(example,'合成样例')
   $('#variant').onclick=()=>{
     reset(example,'合成样例')
@@ -150,11 +201,12 @@
   }
   $('#variant').textContent='载入对照样例'
   $('#variant').title='载入另一套合成条件，与初始样例比较'
-  $('#keep').onclick=()=>{if(current)reset(current.input,'本次记录',$('#basis').textContent)}
+  $('#keep').onclick=()=>{if(current)reset(current.input,'本次记录',$('#basis').textContent,guard)}
   const format='yl-trial/1'
   $('#save').onclick=()=>{
     if(!current)return
-    const data={format,no:rule.no,title:rule.name,at:new Date().toISOString(),baseline,current,scope:rule.scope,basis:$('#basis').textContent}
+    const record=({input,result})=>({input,result})
+    const data={format,no:rule.no,title:rule.name,at:new Date().toISOString(),baseline:record(baseline??current),current:record(current),scope:rule.scope,basis:$('#basis').textContent}
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
     link.download=rule.no+'-试算单.json';link.click()
@@ -175,9 +227,11 @@
         kit.check(JSON.stringify(checked.result)===JSON.stringify(item.result),'复算结果不符，请检查文件')
         return checked
       })
-      reset(parsed[0].input,'导入记录',typeof data.basis==='string'?data.basis.slice(0,200):'')
+      const basis=typeof data.basis==='string'?data.basis.slice(0,200):''
+      reset(parsed[0].input,'导入记录',basis)
+      $('#hint').textContent='仅按所填条件复算，未读取原业务页。请返回原单核对凭据和限制。'
       fill(parsed[1].input);render()
-      $('#note').textContent='已按本机规则复算，未核实凭据来源。'
+      $('#note').textContent='已按本机规则复算，未核对业务台账及凭据来源。'
     }catch(error){if(request===revision)$('#note').textContent='未替换当前数据。'+(error instanceof SyntaxError?'文件格式错误':error.message)}
   }
   for(const type of ['click','keydown','keyup','change','input','pointerdown','submit'])root.addEventListener(type,e=>e.stopPropagation())
@@ -257,10 +311,15 @@
   "scope": "限同一订单、品规、单位和行号。净拣量含已发量，旧版留用量须另核。不同版本不合账。",
   "title": "计调配送与仓库联动"
 },
-run(v,{check}){
+run(v,{check},explain=()=>{}){
+    if(v.rev!==v.stockRev)explain('先核对仓库与计调相差的 '+Math.abs(v.rev-v.stockRev)+' 个版本，再逐行确认留用量。')
     if(v.rev!==v.stockRev)return ['版本不一致，暂停核销',[['计调','V'+v.rev],['仓库','V'+v.stockRev]],'调取最新改单和留用凭据。旧版数量不能冲抵。',true]
     check(v.signed<=v.sent&&v.sent<=v.picked,'已签不能超过已发，已发不能超过净拣量')
     const extra=Math.max(0,v.picked-v.qty)
+    const over=Math.max(0,v.sent-v.qty)
+    explain(extra?'超拣中可在发货前拦下 '+(extra-over)+' 袋，已超发 '+over+' 袋。':
+      v.sent===v.qty?(v.signed===v.sent?'本版数量已对平，另核签收凭据与签收人。':'本版已全部发出，优先查剩余 '+(v.sent-v.signed)+' 袋的签收回单。'):
+      '还需发 '+(v.qty-v.sent)+' 袋，其中 '+(v.picked-v.sent)+' 袋已拣好。')
     return [extra?'超拣 '+extra+' 袋，暂停放行':'未签需求 '+(v.qty-v.signed)+' 袋',
       [['待补',Math.max(0,v.qty-v.picked)+' 袋'],['已拣待发',v.picked-v.sent+' 袋'],['在途未签',v.sent-v.signed+' 袋'],['已签',v.signed+' 袋']],
       extra?'先区分未发退库和超发追回，禁止用负缺口冲抵其他单。':'待补、待发、在途和已签按同一版本互斥核算。',!!extra]
